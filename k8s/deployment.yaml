@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecomerce-dev-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ecomerce-dev-backend
+  template:
+    metadata:
+      labels:
+        app: ecomerce-dev-backend
+    spec:
+      imagePullSecrets:
+      - name: ecr-pull
+      containers:
+      - name: backend
+        image: 243714547459.dkr.ecr.us-east-1.amazonaws.com/ecomerce-dev-backend:latest
+        ports:
+        - containerPort: 5000
+        envFrom:
+        - configMapRef:
+            name: ecomerce-dev-backend-config
+        - secretRef:
+            name: ecomerce-dev-backend-secret
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 10
