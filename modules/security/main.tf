@@ -17,77 +17,77 @@ locals {
   # Exactly one of cidr_blocks (non-empty) or source_sg (non-empty) is used per rule.
   sg_rules = {
     "alb-http" = {
-      sg = "alb", type = "ingress", protocol = "tcp"
-      from_port = var.alb_port, to_port = var.alb_port
+      sg          = "alb", type = "ingress", protocol = "tcp"
+      from_port   = var.alb_port, to_port = var.alb_port
       cidr_blocks = var.anywhere_cidr_blocks, source_sg = ""
     }
     "alb-to-worker-nodeport" = {
-      sg = "alb", type = "egress", protocol = "tcp"
-      from_port = var.nodeport, to_port = var.nodeport
+      sg          = "alb", type = "egress", protocol = "tcp"
+      from_port   = var.nodeport, to_port = var.nodeport
       cidr_blocks = [], source_sg = "worker"
     }
 
     "master-ssh" = {
-      sg = "master", type = "ingress", protocol = "tcp"
-      from_port = var.ssh_port, to_port = var.ssh_port
+      sg          = "master", type = "ingress", protocol = "tcp"
+      from_port   = var.ssh_port, to_port = var.ssh_port
       cidr_blocks = var.admin_cidr_blocks, source_sg = ""
     }
     "master-api-admin" = {
-      sg = "master", type = "ingress", protocol = "tcp"
-      from_port = var.k8s_api_port, to_port = var.k8s_api_port
+      sg          = "master", type = "ingress", protocol = "tcp"
+      from_port   = var.k8s_api_port, to_port = var.k8s_api_port
       cidr_blocks = var.admin_cidr_blocks, source_sg = ""
     }
     "master-api-from-worker" = {
-      sg = "master", type = "ingress", protocol = "tcp"
-      from_port = var.k8s_api_port, to_port = var.k8s_api_port
+      sg          = "master", type = "ingress", protocol = "tcp"
+      from_port   = var.k8s_api_port, to_port = var.k8s_api_port
       cidr_blocks = [], source_sg = "worker"
     }
     "master-kubelet-from-worker" = {
-      sg = "master", type = "ingress", protocol = "tcp"
-      from_port = var.kubelet_port, to_port = var.kubelet_port
+      sg          = "master", type = "ingress", protocol = "tcp"
+      from_port   = var.kubelet_port, to_port = var.kubelet_port
       cidr_blocks = [], source_sg = "worker"
     }
     "master-egress-all" = {
-      sg = "master", type = "egress", protocol = var.all_protocols
-      from_port = var.any_port, to_port = var.any_port
+      sg          = "master", type = "egress", protocol = var.all_protocols
+      from_port   = var.any_port, to_port = var.any_port
       cidr_blocks = var.anywhere_cidr_blocks, source_sg = ""
     }
 
     "worker-ssh-from-master" = {
-      sg = "worker", type = "ingress", protocol = "tcp"
-      from_port = var.ssh_port, to_port = var.ssh_port
+      sg          = "worker", type = "ingress", protocol = "tcp"
+      from_port   = var.ssh_port, to_port = var.ssh_port
       cidr_blocks = [], source_sg = "master"
     }
     "worker-kubelet-from-master" = {
-      sg = "worker", type = "ingress", protocol = "tcp"
-      from_port = var.kubelet_port, to_port = var.kubelet_port
+      sg          = "worker", type = "ingress", protocol = "tcp"
+      from_port   = var.kubelet_port, to_port = var.kubelet_port
       cidr_blocks = [], source_sg = "master"
     }
     "worker-nodeport-range-from-alb" = {
-      sg = "worker", type = "ingress", protocol = "tcp"
-      from_port = var.nodeport_range_from, to_port = var.nodeport_range_to
+      sg          = "worker", type = "ingress", protocol = "tcp"
+      from_port   = var.nodeport_range_from, to_port = var.nodeport_range_to
       cidr_blocks = [], source_sg = "alb"
     }
     "worker-egress-all" = {
-      sg = "worker", type = "egress", protocol = var.all_protocols
-      from_port = var.any_port, to_port = var.any_port
+      sg          = "worker", type = "egress", protocol = var.all_protocols
+      from_port   = var.any_port, to_port = var.any_port
       cidr_blocks = var.anywhere_cidr_blocks, source_sg = ""
     }
 
     # Intra-cluster traffic (CNI overlay, pod-to-pod, CoreDNS). Referenced by SG only.
     "worker-all-from-worker" = {
-      sg = "worker", type = "ingress", protocol = var.all_protocols
-      from_port = var.any_port, to_port = var.any_port
+      sg          = "worker", type = "ingress", protocol = var.all_protocols
+      from_port   = var.any_port, to_port = var.any_port
       cidr_blocks = [], source_sg = "worker"
     }
     "worker-all-from-master" = {
-      sg = "worker", type = "ingress", protocol = var.all_protocols
-      from_port = var.any_port, to_port = var.any_port
+      sg          = "worker", type = "ingress", protocol = var.all_protocols
+      from_port   = var.any_port, to_port = var.any_port
       cidr_blocks = [], source_sg = "master"
     }
     "master-all-from-worker" = {
-      sg = "master", type = "ingress", protocol = var.all_protocols
-      from_port = var.any_port, to_port = var.any_port
+      sg          = "master", type = "ingress", protocol = var.all_protocols
+      from_port   = var.any_port, to_port = var.any_port
       cidr_blocks = [], source_sg = "worker"
     }
   }

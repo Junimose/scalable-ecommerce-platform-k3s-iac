@@ -1,0 +1,1 @@
+a scalable ecommerce platform deployed on kubernetes(k3s) using infrastructure as code.
