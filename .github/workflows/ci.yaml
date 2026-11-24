@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  terraform:
+    name: Terraform Check
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+
+    - name: Terraform Format Check
+      run: terraform fmt -check -recursive
+
+    - name: Terraform Init
+      run: terraform init -backend=false
+
+    - name: Terraform Validate
+      run: terraform validate
+
+  kubernetes:
+    name: Kubernetes Check
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Validate K8s YAML
+      run: |
+        set -euo pipefail
+        echo "Checking K8s files..."
+        find k8s .github/workflows -type f \( -name "*.yaml" -o -name "*.yml" \) | head -n 20
+        python3 -c '
+        import glob, sys, yaml
+
+        files = sorted(set(
+            glob.glob("k8s/**/*.yaml", recursive=True) +
+            glob.glob("k8s/**/*.yml", recursive=True)
+        ))
+
+        if not files:
+            print("No K8s YAML files found under k8s/", file=sys.stderr)
+            sys.exit(1)
+
+        for path in files:
+            with open(path, encoding="utf-8") as fh:
+                list(yaml.safe_load_all(fh))
+
+        print(f"K8s YAML syntax OK ({len(files)} file(s) checked)")
+        '
