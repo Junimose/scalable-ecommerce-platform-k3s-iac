@@ -34,7 +34,10 @@ jobs:
     - name: Setup kubeconfig
       run: |
         mkdir -p ~/.kube
-        echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
+        echo "${{ secrets.KUBE_CONFIG }}" > ~/.kube/config
+        chmod 600 ~/.kube/config
+        kubectl cluster-info
+        kubectl get nodes
 
     - name: Deploy to K3s
       run: |
