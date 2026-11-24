@@ -25,7 +25,7 @@ jobs:
     - name: Build and push image to ECR
       run: |
         IMAGE=243714547459.dkr.ecr.us-east-1.amazonaws.com/ecomerce-dev-backend:latest
-        docker build -t $IMAGE .
+        docker build -t $IMAGE ./backend
         docker push $IMAGE
 
     - name: Setup kubectl
