@@ -34,8 +34,15 @@ jobs:
     - name: Setup kubeconfig
       run: |
         mkdir -p ~/.kube
-        echo "${{ secrets.KUBE_CONFIG }}" > ~/.kube/config
+        echo "${{ secrets.KUBE_CONFIG }}" | tr -d ' \n\r' > /tmp/kube_raw.txt
+        if base64 -d /tmp/kube_raw.txt > ~/.kube/config 2>/dev/null && grep -q "apiVersion:" ~/.kube/config; then
+          echo "Decoded base64 kubeconfig"
+        else
+          echo "${{ secrets.KUBE_CONFIG }}" > ~/.kube/config
+          echo "Used raw kubeconfig"
+        fi
         chmod 600 ~/.kube/config
+        head -c 200 ~/.kube/config
         kubectl cluster-info
         kubectl get nodes
 
